@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QazGo — Такси және жеткізу</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1c2226;--mute:#5d676d;--line:#d9d8d0;--y:#f5c400;--yink:#1c2226;--meter:#10181b;--meterink:#f5c400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--card:#1b2226;--ink:#eceae2;--mute:#9aa4a9;--line:#2c363b;--meter:#0a0f11}}
+:root[data-theme="dark"]{--bg:#12171a;--card:#1b2226;--ink:#eceae2;--mute:#9aa4a9;--line:#2c363b;--meter:#0a0f11}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.logo b{background:var(--y);color:var(--yink);padding:1px 8px;border-radius:4px;margin-right:4px}
+.lang{display:flex;gap:4px}
+.lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--y);color:var(--yink);border-color:var(--y);font-weight:700}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:start;padding:18px 0 34px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:6px 0 12px;font-family:Georgia,"Times New Roman",serif}
+.sub{color:var(--mute);max-width:44ch;margin:0 0 16px}
+.checker{height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,var(--y) 14px 28px);border-radius:2px;max-width:280px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px}
+select,input[type=text],input[type=tel],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:#c99f00}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:#c99f00}
+.meter{background:var(--meter);border-radius:10px;padding:14px 18px;margin-top:18px;border:3px solid var(--y)}
+.meter small{color:#b9b49a;font-size:13px}
+.meter .sum{font:700 clamp(34px,9vw,48px)/1.1 "Courier New",monospace;color:var(--meterink);letter-spacing:1px}
+.meter .det{color:#b9b49a;font-size:13px;margin-top:2px}
+.sec{padding:10px 0 40px}
+h2{font-family:Georgia,serif;font-size:28px;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.btn{margin-top:18px;width:100%;background:var(--y);color:var(--yink);border:0;border-radius:8px;padding:14px;font:700 17px inherit;font-family:inherit;cursor:pointer}
+.btn:hover{filter:brightness(.95)}
+.ok{display:none;margin-top:14px;padding:12px 14px;border-radius:8px;background:#e5f3df;color:#1d4a12;border:1px solid #9cc88b}
+.err{color:#c0392b;font-size:13px;min-height:16px}
+.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+@media(max-width:620px){.tariffs{grid-template-columns:1fr}}
+.tariffs .card{padding:14px 16px}.tariffs b{font-size:17px}.tariffs p{margin:4px 0 0;color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><b>Qaz</b>Go</div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-l="kk" aria-pressed="true">ҚАЗ</button>
+    <button data-l="ru" aria-pressed="false">РУС</button>
+    <button data-l="en" aria-pressed="false">ENG</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="checker"></div>
+  </div>
+  <div class="card" id="calc">
+    <h2 style="font-size:22px" data-t="calcT"></h2>
+    <label for="svc" data-t="svc"></label>
+    <select id="svc"><option value="taxi" data-o="taxi"></option><option value="deliv" data-o="deliv"></option></select>
+    <label for="tar" data-t="tar"></label>
+    <select id="tar"><option value="eco" data-o="eco"></option><option value="com" data-o="com"></option><option value="bus" data-o="bus"></option></select>
+    <label for="km"><span class="row"><span data-t="dist"></span><b id="kmv">8 км</b></span></label>
+    <input type="range" id="km" min="1" max="60" value="8">
+    <label class="chk"><input type="checkbox" id="night"><span data-t="night"></span></label>
+    <div class="meter" aria-live="polite">
+      <small data-t="total"></small>
+      <div class="sum" id="sum">0 ₸</div>
+      <div class="det" id="det"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tariffs" id="tf"></section>
+
+<section class="sec" id="order">
+  <h2 data-t="formT"></h2>
+  <p class="sub" data-t="formS"></p>
+  <form class="card" id="f" novalidate onsubmit="return false">
+    <div class="grid">
+      <div><label for="nm" data-t="name"></label><input type="text" id="nm" autocomplete="name"><div class="err" id="e1"></div></div>
+      <div><label for="ph" data-t="phone"></label><input type="tel" id="ph" autocomplete="tel" placeholder="+7 7__ ___ __ __"><div class="err" id="e2"></div></div>
+      <div><label for="a" data-t="from"></label><input type="text" id="a"></div>
+      <div><label for="b" data-t="to"></label><input type="text" id="b"></div>
+    </div>
+    <label for="cm" data-t="comment"></label>
+    <textarea id="cm" rows="3"></textarea>
+    <button class="btn" type="button" id="send" data-t="send"></button>
+    <div class="ok" id="ok" role="status"></div>
+  </form>
+</section>
+
+<footer>© 2026 QazGo · Астана · +7 700 000 00 00</footer>
+</div>
+
+<script>
+const T={
+kk:{h1:"Көлік керек пе? Бағасын алдын ала біліңіз",sub:"Қашықтықты таңдаңыз — құны бірден есептеледі. Такси мен жүк жеткізу бір жерде.",calcT:"Баға калькуляторы",svc:"Қызмет түрі",tar:"Тариф",dist:"Қашықтық",night:"Түнгі уақыт (23:00–06:00), +20%",total:"Жалпы құны",formT:"Тапсырыс беру",formS:"Деректеріңізді жазыңыз, диспетчер сізге 2 минутта хабарласады.",name:"Атыңыз",phone:"Телефон",from:"Қайдан",to:"Қайда",comment:"Қосымша сұраныс",send:"Тапсырыс жіберу",km:"км",per:"₸/км",base:"отыру",e1:"Атыңызды жазыңыз",e2:"Телефон нөмірін дұрыс жазыңыз",ok:"Рақмет, {n}! Тапсырыс қабылданды. Құны шамамен {s}. Жақын арада хабарласамыз.",o:{taxi:"Такси",deliv:"Жүк жеткізу",eco:"Эконом",com:"Комфорт",bus:"Бизнес"},tf:[["Эконом","Күнделікті жол үшін ыңғайлы және үнемді."],["Комфорт","Кең салон, кондиционер, тыныш жүргізуші."],["Бизнес","Бизнес-класс көлігі, кездесулер мен әуежайға."]]},
+ru:{h1:"Нужна машина? Узнайте цену заранее",sub:"Выберите расстояние — стоимость посчитается сразу. Такси и доставка грузов в одном месте.",calcT:"Калькулятор стоимости",svc:"Тип услуги",tar:"Тариф",dist:"Расстояние",night:"Ночной тариф (23:00–06:00), +20%",total:"Итоговая стоимость",formT:"Оформить заказ",formS:"Оставьте данные, диспетчер свяжется с вами в течение 2 минут.",name:"Ваше имя",phone:"Телефон",from:"Откуда",to:"Куда",comment:"Пожелания",send:"Отправить заказ",km:"км",per:"₸/км",base:"подача",e1:"Введите имя",e2:"Введите корректный номер телефона",ok:"Спасибо, {n}! Заказ принят. Примерная стоимость {s}. Скоро свяжемся с вами.",o:{taxi:"Такси",deliv:"Доставка груза",eco:"Эконом",com:"Комфорт",bus:"Бизнес"},tf:[["Эконом","Удобно и выгодно для повседневных поездок."],["Комфорт","Просторный салон, кондиционер, тихий водитель."],["Бизнес","Авто бизнес-класса для встреч и аэропорта."]]},
+en:{h1:"Need a ride? Know the price first",sub:"Pick the distance and the fare is calculated instantly. Taxi and cargo delivery in one place.",calcT:"Fare calculator",svc:"Service",tar:"Tariff",dist:"Distance",night:"Night rate (23:00–06:00), +20%",total:"Total fare",formT:"Place an order",formS:"Leave your details and a dispatcher will call you within 2 minutes.",name:"Your name",phone:"Phone",from:"From",to:"To",comment:"Additional request",send:"Send order",km:"km",per:"₸/km",base:"pickup",e1:"Enter your name",e2:"Enter a valid phone number",ok:"Thank you, {n}! Your order is received. Estimated fare {s}. We will contact you soon.",o:{taxi:"Taxi",deliv:"Cargo delivery",eco:"Economy",com:"Comfort",bus:"Business"},tf:[["Economy","Practical and affordable for everyday trips."],["Comfort","Roomy cabin, air conditioning, quiet driver."],["Business","Executive car for meetings and the airport."]]}
+};
+// tariff: [base, per km]; delivery adds cargo fee
+const P={eco:[500,120],com:[700,170],bus:[1200,260]};
+const CARGO=800;
+let L="kk";
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ru-RU").replace(/\u00a0/g," ")+" ₸";
+function calc(){
+  const km=+$("km").value,[b,p]=P[$("tar").value];
+  let base=b+($("svc").value==="deliv"?CARGO:0);
+  let s=base+km*p;
+  if($("night").checked)s=Math.round(s*1.2);
+  s=Math.round(s/10)*10;
+  const t=T[L];
+  $("kmv").textContent=km+" "+t.km;
+  $("sum").textContent=fmt(s);
+  $("det").textContent=fmt(base)+" ("+t.base+") + "+km+" "+t.km+" × "+p+" "+t.per.replace("₸","₸");
+  return s;
+}
+function setLang(l){
+  L=l;const t=T[l];document.documentElement.lang=l;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  document.querySelectorAll("[data-o]").forEach(e=>e.textContent=t.o[e.dataset.o]);
+  $("tf").innerHTML=t.tf.map(x=>`<div class="card"><b>${x[0]}</b><p>${x[1]}</p></div>`).join("");
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+  $("e1").textContent="";$("e2").textContent="";$("ok").style.display="none";
+  calc();
+  try{localStorage.setItem("qazgo-lang",l)}catch(e){}
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+["svc","tar","km","night"].forEach(i=>$(i).addEventListener("input",calc));
+$("send").onclick=()=>{
+  const n=$("nm").value.trim(),ph=$("ph").value.replace(/\D/g,"");
+  $("e1").textContent=n?"":T[L].e1;
+  $("e2").textContent=ph.length>=10?"":T[L].e2;
+  if(!n||ph.length<10)return;
+  const ok=$("ok");ok.textContent=T[L].ok.replace("{n}",n).replace("{s}",fmt(calc()));ok.style.display="block";
+  try{const arr=JSON.parse(localStorage.getItem("qazgo-orders")||"[]");arr.push({n,ph,a:$("a").value,b:$("b").value,c:$("cm").value,s:calc(),t:Date.now()});localStorage.setItem("qazgo-orders",JSON.stringify(arr))}catch(e){}
+  $("f").reset();
+};
+let init="kk";try{init=localStorage.getItem("qazgo-lang")||"kk"}catch(e){}
+setLang(T[init]?init:"kk");
+</script>
+</body>
+</html>
